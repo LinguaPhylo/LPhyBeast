@@ -142,7 +142,15 @@ public class PhyloCTMCToBEAST implements GeneratorToBEAST<PhyloCTMC, BEASTInterf
             treeLikelihood.setInputValue("useAmbiguities", true);
         }
 
-
+        // covarion is 4-state over binary data: TwoStateCovarion maps 0->{0,2}, 1->{1,3}
+        if (phyloCTMC.getQValue().getGenerator() instanceof lphy.base.evolution.substitutionmodel.BinaryCovarion) {
+            DataType covarion = new beast.base.evolution.datatype.TwoStateCovarion();
+            alignment.setInputValue("userDataType", covarion);
+            // totalcount overrides the data type's state count when sizing likelihood buffers
+            for (beast.base.evolution.alignment.Sequence seq : alignment.sequenceInput.get())
+                seq.totalCountInput.setValue(covarion.getStateCount(), seq);
+            alignment.initAndValidate();
+        }
 
         treeLikelihood.setInputValue("data", alignment);
 
