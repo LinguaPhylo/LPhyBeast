@@ -4,7 +4,6 @@ import beast.base.core.BEASTInterface;
 import beast.base.spec.evolution.substitutionmodel.Frequencies;
 import beast.base.spec.evolution.substitutionmodel.HKY;
 import beast.base.spec.type.RealScalar;
-import beast.base.spec.type.Simplex;
 import lphybeast.BEASTContext;
 import lphybeast.GeneratorToBEAST;
 
@@ -15,7 +14,7 @@ public class HKYToBEAST implements GeneratorToBEAST<lphy.base.evolution.substitu
         HKY beastHKY = new HKY();
         beastHKY.setInputValue("kappa", context.getBEASTObject(hky.getKappa()));
         beastHKY.setInputValue("frequencies",
-                new Frequencies((Simplex) context.getBEASTObject(hky.getFreq())));
+                new Frequencies(context.getAsSimplex(hky.getFreq())));
         beastHKY.initAndValidate();
         return beastHKY;
     }

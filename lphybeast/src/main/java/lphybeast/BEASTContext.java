@@ -309,6 +309,27 @@ public class BEASTContext {
     }
 
     /**
+     * Returns a spec Simplex for this value. A fixed array such as freq=[0.1, 0.2, 0.3, 0.4]
+     * maps to a RealVectorParam, so it is replaced by a fixed SimplexParam.
+     */
+    public beast.base.spec.type.Simplex getAsSimplex(GraphicalModelNode<?> value) {
+        Object obj = beastObjects.get(value);
+        if (obj instanceof beast.base.spec.type.Simplex simplex) return simplex;
+        if (obj instanceof beast.base.spec.inference.parameter.RealVectorParam<?> rvp && !(value instanceof RandomVariable)) {
+            double[] values = new double[rvp.size()];
+            for (int i = 0; i < values.length; i++) values[i] = rvp.get(i);
+            var simplex = new beast.base.spec.inference.parameter.SimplexParam(values);
+            simplex.setID(rvp.getID());
+            simplex.setInputValue("estimate", false);
+            removeBEASTObject(rvp);
+            addToContext(value, simplex);
+            return simplex;
+        }
+        throw new RuntimeException("No coercible Simplex found for " + value + " (got " +
+                (obj == null ? null : obj.getClass().getSimpleName()) + ")");
+    }
+
+    /**
      * returns a spec Tensor for this value, accepting sepc RealScalar and sepc RealVector, coercing from Int params if needed.
      */
     public beast.base.spec.type.Tensor<? extends beast.base.spec.domain.Real, Double> getAsRealTensor(Value value) {
