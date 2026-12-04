@@ -38,7 +38,7 @@ public class GTRToDiscretePhylogeo implements
         GraphicalModelNode<?> indicatorNode = (GraphicalModelNode<?>) selectFunParams.get(Select.indicatorParamName);
         BoolVectorParam rateIndicators = (BoolVectorParam) context.getBEASTObject(indicatorNode);
 
-        Simplex freqSimplex = (Simplex) context.getBEASTObject(gtr.getFreq());
+        Simplex freqSimplex = context.getAsSimplex(gtr.getFreq());
         Frequencies traitfreqs = new Frequencies(freqSimplex);
         svs.setInputValue("frequencies", traitfreqs);
 
