@@ -13,7 +13,9 @@ import beast.base.inference.StateNode;
 import beast.base.spec.type.Tensor;
 import beastclassic.evolution.alignment.AlignmentFromTrait;
 import beastclassic.evolution.likelihood.AncestralStateTreeLikelihood;
+import beastclassic.evolution.substitutionmodel.SVSGeneralSubstitutionModel;
 import beastclassic.evolution.substitutionmodel.SVSGeneralSubstitutionModelLogger;
+// TODO restore once ABySS is on Maven Central: import abyss.substitutionmodel.ABySSubstitutionModel;
 import lphybeast.spi.TreeLikelihoodStrategy;
 import lphy.base.distribution.DiscretizedGamma;
 import lphy.base.distribution.LogNormal;
@@ -104,16 +106,23 @@ public class PhyloCTMCToBEAST implements GeneratorToBEAST<PhyloCTMC, BEASTInterf
             if (mutationRate != null) siteModel.setInputValue("mutationRate", mutationRate);
             siteModel.initAndValidate();
 
-            // add SVSGeneralSubstitutionModelLogger
-            SVSGeneralSubstitutionModelLogger svsLogger = new SVSGeneralSubstitutionModelLogger();
-            svsLogger.setInputValue("dataType", userDataType);
-            svsLogger.setInputValue("model", substitutionModel);
-            svsLogger.initAndValidate();
+            if (substitutionModel instanceof SVSGeneralSubstitutionModel) {
+                // add SVSGeneralSubstitutionModelLogger
+                SVSGeneralSubstitutionModelLogger svsLogger = new SVSGeneralSubstitutionModelLogger();
+                svsLogger.setInputValue("dataType", userDataType);
+                svsLogger.setInputValue("model", substitutionModel);
+                svsLogger.initAndValidate();
 
-            if (svsLogger.getID() == null)
-                svsLogger.setID(svsLogger.toString().substring(0, 3));
+                if (svsLogger.getID() == null)
+                    svsLogger.setID(svsLogger.toString().substring(0, 3));
 
-            context.addExtraLoggable(svsLogger);
+                context.addExtraLoggable(svsLogger);
+            } else if (!"abyss.substitutionmodel.ABySSubstitutionModel".equals(substitutionModel.getClass().getName())) {
+                // ABySS matrices get their loggers (equilibrium frequencies, detailed balance) from the ABySS mappers
+                throw new UnsupportedOperationException("Discrete-trait rate matrix " + ((BEASTInterface) substitutionModel).getID() + " is a " +
+                        substitutionModel.getClass().getName() + ": only beast-classic SVSGeneralSubstitutionModel and " +
+                        "ABySS ABySSubstitutionModel are supported !");
+            }
         }
         siteModel.setID("geo." + siteModel.toString());
         return siteModel;

@@ -60,6 +60,49 @@
             </exclusions>
         </dependency>
 
+        <!-- TODO ABySS is not on Maven Central yet; restore these once it is released (inner comments written as <!~~ ~~> because XML comments cannot nest)
+        <!~~ ABySS: ABySSubstitutionModel, the non-reversible discrete-trait matrix supported next to SVS ~~>
+        <dependency>
+            <groupId>io.github.jsaghafifar</groupId>
+            <artifactId>abyss-beast</artifactId>
+            <version>${abyss.version}</version>
+            <exclusions>
+                <!~~ the same netlib natives as beast-classic (see above) ~~>
+                <exclusion>
+                    <groupId>com.github.fommil.netlib</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.github.fommil</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!~~ ABySS LPhyBEAST extension (brings abyss-lphy): nonReversible in LPhy scripts and its converters.
+             Runtime only, found through its LPhyBEASTMapping service. It depends on lphybeast itself, so exclude that. ~~>
+        <dependency>
+            <groupId>io.github.jsaghafifar</groupId>
+            <artifactId>abyss-lphybeast</artifactId>
+            <version>${abyss.version}</version>
+            <scope>runtime</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.github.linguaphylo</groupId>
+                    <artifactId>lphybeast</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.github.fommil.netlib</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.github.fommil</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        -->
+
         <!-- BEAGLE (optional in beast-base, needed at runtime for TreeLikelihood) -->
         <dependency>
             <groupId>io.github.beagle-dev</groupId>

@@ -92,6 +92,7 @@ public class LPhyBEASTMappingImpl implements LPhyBEASTMapping {
                 BinaryCovarionToBEAST.class, // language
                 BirthDeathSampleTreeDTToBEAST.class,
                 DirichletToBEAST.class,
+                EpochPhyloCTMCToBEAST.class,
                 ExpToBEAST.class,
                 F81ToBEAST.class,
 //                FossilBirthDeathTreeToBEAST.class,

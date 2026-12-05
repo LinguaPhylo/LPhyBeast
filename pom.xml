@@ -44,21 +44,22 @@
     </distributionManagement>
 
     <properties>
-        <lphy.version>1.8.0-beta1</lphy.version>
-        <beast.version>2.8.0-beta7</beast.version>
+        <lphy.version>1.8.1-SNAPSHOT</lphy.version>
+        <beast.version>2.8.0-rc3</beast.version>
         <lphybeast.args>-h</lphybeast.args>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- External BEAST2 package versions — managed here for all child modules -->
 <!--        <bdtree.version>0.1.0-SNAPSHOT</bdtree.version>-->
-        <beast.classic.version>1.7.0-beta1</beast.classic.version>
-        <beast.labs.version>2.1.0-beta2</beast.labs.version>
+        <beast.classic.version>1.7.1</beast.classic.version>
+        <beast.labs.version>2.1.1-SNAPSHOT</beast.labs.version>
+        <abyss.version>0.0.2</abyss.version>
         <beast.orc.version>1.3.1</beast.orc.version>
         <coupled.mcmc.version>1.3.0-beta1</coupled.mcmc.version>
         <flc.version>1.3.0-beta1</flc.version>
         <mascot.version>3.1.0-beta1</mascot.version>
-        <morph.models.version>1.3.0-beta3</morph.models.version>
-        <sampled.ancestors.version>2.3.0-beta1</sampled.ancestors.version>
+        <morph.models.version>1.3.1</morph.models.version>
+        <sampled.ancestors.version>2.3.0-beta2</sampled.ancestors.version>
         <substmodels.version>1.3.2</substmodels.version>
     </properties>
 
