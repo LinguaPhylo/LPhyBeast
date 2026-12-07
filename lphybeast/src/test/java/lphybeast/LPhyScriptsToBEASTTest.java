@@ -1,8 +1,13 @@
 package lphybeast;
 
 
+import beast.base.inference.MCMC;
+import beast.base.parser.XMLParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -32,6 +37,23 @@ public class LPhyScriptsToBEASTTest {
 
         assertTrue(xml.contains("id=\"Coalescent\""), "Coalescent");
         assertTrue(xml.contains("popSize=\"@Theta\""), "popSize");
+    }
+
+    @Test
+    public void testBinaryCovarion() throws Exception {
+        String xml = TestUtils.lphyScriptToBEASTXML(LPhyScripts.binaryCovarion, "covarion");
+
+        assertTrue(xml.contains("BinaryCovarion"), "BinaryCovarion");
+        assertTrue(xml.contains("TwoStateCovarion") && xml.contains("totalcount=\"4\""), "4-state covarion data type");
+
+        // 2-state likelihood buffers under a 4-state model give -Inf (BEAGLE) or fail at init (Java)
+        Path f = Files.createTempFile("covarion", ".xml");
+        Files.writeString(f, xml);
+        MCMC mcmc = (MCMC) new XMLParser().parseFile(f.toFile());
+        var state = mcmc.startStateInput.get();
+        state.initialise();
+        double logP = state.robustlyCalcPosterior(mcmc.posteriorInput.get());
+        assertTrue(Double.isFinite(logP), "posterior " + logP);
     }
 
     @Test
