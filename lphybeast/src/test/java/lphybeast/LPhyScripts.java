@@ -16,6 +16,13 @@ public class LPhyScripts {
               D ~ PhyloCTMC(tree=ψ, L=L, Q=jukesCantor());
             }""";
 
+    public static String binaryCovarion = """
+            alpha ~ Uniform(lower=1.0E-4, upper=1.0);
+            switchRate ~ Gamma(shape=0.05, scale=10.0);
+            Q = binaryCovarion(alpha=alpha, s=switchRate, vfreq=[0.2, 0.8], hfreq=[0.5, 0.5]);
+            ψ ~ Yule(lambda=10, n=10);
+            D ~ PhyloCTMC(tree=ψ, L=100, Q=Q, dataType=binaryDataType());""";
+
     public static String relaxClock = """
             λ ~ LogNormal(meanlog=3.0, sdlog=1.0);
             ψ ~ Yule(lambda=λ, n=%s);
