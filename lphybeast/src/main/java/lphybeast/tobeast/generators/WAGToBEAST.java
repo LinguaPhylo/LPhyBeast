@@ -3,7 +3,6 @@ package lphybeast.tobeast.generators;
 import beast.base.core.BEASTInterface;
 import beast.base.spec.evolution.substitutionmodel.Frequencies;
 import beast.base.spec.evolution.substitutionmodel.WAG;
-import beast.base.spec.type.Simplex;
 import lphybeast.BEASTContext;
 import lphybeast.GeneratorToBEAST;
 
@@ -14,7 +13,7 @@ public class WAGToBEAST implements GeneratorToBEAST<lphy.base.evolution.substitu
         WAG beastWAG = new WAG();
         if (wag.getFreq() != null) {
             beastWAG.setInputValue("frequencies",
-                    new Frequencies((Simplex) context.getBEASTObject(wag.getFreq())));
+                    new Frequencies(context.getAsSimplex(wag.getFreq())));
         }
         beastWAG.initAndValidate();
         return beastWAG;

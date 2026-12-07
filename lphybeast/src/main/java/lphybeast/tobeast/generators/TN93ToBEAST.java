@@ -3,7 +3,6 @@ package lphybeast.tobeast.generators;
 import beast.base.core.BEASTInterface;
 import beast.base.spec.evolution.substitutionmodel.Frequencies;
 import beast.base.spec.evolution.substitutionmodel.TN93;
-import beast.base.spec.type.Simplex;
 import lphybeast.BEASTContext;
 import lphybeast.GeneratorToBEAST;
 
@@ -15,7 +14,7 @@ public class TN93ToBEAST implements GeneratorToBEAST<lphy.base.evolution.substit
         beastTn93.setInputValue("kappa1", context.getBEASTObject(tn93.getKappa1()));
         beastTn93.setInputValue("kappa2", context.getBEASTObject(tn93.getKappa2()));
         beastTn93.setInputValue("frequencies",
-                new Frequencies((Simplex) context.getBEASTObject(tn93.getFreq())));
+                new Frequencies(context.getAsSimplex(tn93.getFreq())));
         beastTn93.initAndValidate();
         return beastTn93;
     }
