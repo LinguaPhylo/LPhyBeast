@@ -26,6 +26,7 @@ import lphy.core.parser.LPhyParserDictionary;
 import lphy.core.parser.ObservationUtils;
 import lphy.core.parser.graphicalmodel.GraphicalModelNodeVisitor;
 import lphy.core.parser.graphicalmodel.ValueCreator;
+import lphy.core.vectorization.CompoundVector;
 import lphy.core.vectorization.VectorUtils;
 import lphy.core.vectorization.VectorizedRandomVariable;
 import lphy.core.vectorization.operation.ElementsAt;
@@ -394,11 +395,8 @@ public class BEASTContext {
         if (beastInterface != null) {
             return beastInterface;
         } else {
-            String id = lPhyBeastConfig.isLogUnicode() ? node.getUniqueId() : Symbols.getCanonical(node.getUniqueId());
-            String[] parts = id.split(VectorUtils.INDEX_SEPARATOR);
-            if (parts.length == 2) {
-                int index = Integer.parseInt(parts[1]);
-                VectorElement<?> element = createVectorElementFromVector(node, parts[0], index);
+            VectorElement<?> element = vectorElementOf(node);
+            if (element != null) {
                 beastObjects.put(node, element);
                 return element;
             }
@@ -417,9 +415,52 @@ public class BEASTContext {
         }
 
         for (BEASTInterface beastInterface : beastObjects.values()) {
-            if (beastInterface.getID() !=  null && id.equals(beastInterface.getID().equals(id))) return beastInterface;
+            if (id.equals(beastInterface.getID())) return beastInterface;
         }
         return null;
+    }
+
+    /**
+     * If the node is element i of a vector x, i.e. its id is "x_i" (see {@link VectorUtils#INDEX_SEPARATOR})
+     * and x is mapped to a BEAST {@link RealVector}, create the BEAST {@link VectorElement} for it.
+     * Other ids containing the separator, e.g. Q_summer, belong to ordinary variables: return null.
+     * A variable the user named x_i in the script is never an element, and if the LPhy vector x is known,
+     * the node must also be its element i.
+     * @param node  an LPhy node that has no BEAST object yet
+     * @return      the vector element, or null if the node is not an element of a mapped vector.
+     */
+    private VectorElement<?> vectorElementOf(GraphicalModelNode<?> node) {
+        if (isScriptVariable(node)) return null;
+        String id = lPhyBeastConfig.isLogUnicode() ? node.getUniqueId() : Symbols.getCanonical(node.getUniqueId());
+        int sep = id.lastIndexOf(VectorUtils.INDEX_SEPARATOR);
+        if (sep <= 0 || sep == id.length() - 1) return null;
+        String suffix = id.substring(sep + 1);
+        if (!suffix.chars().allMatch(Character::isDigit)) return null;
+        int index;
+        try {
+            index = Integer.parseInt(suffix);
+        } catch (NumberFormatException e) {
+            return null; // too large to be an index
+        }
+
+        String vectorId = id.substring(0, sep);
+        BEASTInterface vector = getBEASTObject(Symbols.getCanonical(vectorId));
+        if (!(vector instanceof RealVector<?> realVector) || index >= realVector.size())
+            return null;
+        // a variable that happens to be named x_i is not an element of the vector x
+        GraphicalModelNode<?> lphyVector = BEASTToLPHYMap.get(vector);
+        if (lphyVector instanceof CompoundVector<?> compoundVector &&
+                (index >= compoundVector.size() || compoundVector.getComponentValue(index) != node))
+            return null;
+
+        return createVectorElementFromVector(node, vectorId, index);
+    }
+
+    /** whether the node is a variable declared by name in the data or model block */
+    private boolean isScriptVariable(GraphicalModelNode<?> node) {
+        if (!(node instanceof Value<?> value) || value.isAnonymous()) return false;
+        return parserDictionary.getModelDictionary().get(value.getId()) == value ||
+                parserDictionary.getDataDictionary().get(value.getId()) == value;
     }
 
     public VectorElement<?> createVectorElementFromVector(GraphicalModelNode node, String id, int index) {
