@@ -15,7 +15,7 @@ import beastclassic.evolution.alignment.AlignmentFromTrait;
 import beastclassic.evolution.likelihood.AncestralStateTreeLikelihood;
 import beastclassic.evolution.substitutionmodel.SVSGeneralSubstitutionModel;
 import beastclassic.evolution.substitutionmodel.SVSGeneralSubstitutionModelLogger;
-// TODO restore once ABySS is on Maven Central: import abyss.substitutionmodel.ABySSubstitutionModel;
+import beastlabs.evolution.substitutionmodel.EpochSubstitutionModel;
 import lphybeast.spi.TreeLikelihoodStrategy;
 import lphy.base.distribution.DiscretizedGamma;
 import lphy.base.distribution.LogNormal;
@@ -90,11 +90,17 @@ public class PhyloCTMCToBEAST implements GeneratorToBEAST<PhyloCTMC, BEASTInterf
             throw new UnsupportedOperationException("Discrete traits will only have 1 site !");
         }
 
-        Generator qGenerator = phyloCTMC.getQValue().getGenerator();
-        if (qGenerator == null || !(qGenerator instanceof RateMatrix)) {
-            throw new RuntimeException("BEAST2 only supports Q matrices constructed by a RateMatrix function.");
+        if (phyloCTMC.getEpochQValue() != null) {
+            // Q switches through time: beastlabs EpochSubstitutionModel
+            EpochSubstitutionModel epochModel = EpochSubstitutionModelBuilder.build(phyloCTMC, context);
+            siteModel.setInputValue("substModel", epochModel);
+            siteModel.initAndValidate();
+            for (SubstitutionModel m : EpochSubstitutionModelBuilder.distinctModels(epochModel))
+                addSVSLogger(m, userDataType, context, true);
         } else {
-            RateMatrix rateMatrix = (RateMatrix)qGenerator;
+            Generator qGenerator = phyloCTMC.getQValue().getGenerator();
+            if (qGenerator == null || !(qGenerator instanceof RateMatrix rateMatrix))
+                throw new RuntimeException("BEAST2 only supports Q matrices constructed by a RateMatrix function.");
 
             BEASTInterface mutationRate = context.getBEASTObject(rateMatrix.getMeanRate());
 
@@ -106,28 +112,35 @@ public class PhyloCTMCToBEAST implements GeneratorToBEAST<PhyloCTMC, BEASTInterf
             if (mutationRate != null) siteModel.setInputValue("mutationRate", mutationRate);
             siteModel.initAndValidate();
 
-            if (substitutionModel instanceof SVSGeneralSubstitutionModel) {
-                // add SVSGeneralSubstitutionModelLogger
-                SVSGeneralSubstitutionModelLogger svsLogger = new SVSGeneralSubstitutionModelLogger();
-                svsLogger.setInputValue("dataType", userDataType);
-                svsLogger.setInputValue("model", substitutionModel);
-                svsLogger.initAndValidate();
-
-                if (svsLogger.getID() == null)
-                    svsLogger.setID(svsLogger.toString().substring(0, 3));
-
-                context.addExtraLoggable(svsLogger);
-            } else if (!"abyss.substitutionmodel.ABySSubstitutionModel".equals(substitutionModel.getClass().getName())) {
-                // ABySS matrices get their loggers (equilibrium frequencies, detailed balance) from the ABySS mappers
-                throw new UnsupportedOperationException("Discrete-trait rate matrix " + ((BEASTInterface) substitutionModel).getID() + " is a " +
-                        substitutionModel.getClass().getName() + ": only beast-classic SVSGeneralSubstitutionModel and " +
-                        "ABySS ABySSubstitutionModel are supported !");
-            }
+            addSVSLogger(substitutionModel, userDataType, context, false);
         }
         siteModel.setID("geo." + siteModel.toString());
         return siteModel;
     }
 
+
+    /**
+     * SVS needs its logger added here; other models (e.g. from extension packages)
+     * add their own loggers in their own mappers.
+     * @param idFromModel  true to name the logger after its model (several SVS models, e.g. epochs)
+     */
+    private static void addSVSLogger(SubstitutionModel substitutionModel, UserDataType userDataType, BEASTContext context,
+                                     boolean idFromModel) {
+        if (substitutionModel instanceof SVSGeneralSubstitutionModel) {
+            SVSGeneralSubstitutionModelLogger svsLogger = new SVSGeneralSubstitutionModelLogger();
+            svsLogger.setInputValue("dataType", userDataType);
+            svsLogger.setInputValue("model", substitutionModel);
+            svsLogger.initAndValidate();
+
+            String modelId = ((BEASTInterface) substitutionModel).getID();
+            if (idFromModel && modelId != null)
+                svsLogger.setID(modelId + ".logger");
+            else if (svsLogger.getID() == null)
+                svsLogger.setID(svsLogger.toString().substring(0, 3));
+
+            context.addExtraLoggable(svsLogger);
+        }
+    }
 
     private BEASTInterface createGenericTreeLikelihood(PhyloCTMC phyloCTMC, BEASTInterface value, BEASTContext context) {
         BEASTInterface treeLikelihood = null;
@@ -331,6 +344,12 @@ public class PhyloCTMCToBEAST implements GeneratorToBEAST<PhyloCTMC, BEASTInterf
         }
 
         // Scenario 2: siteRates = NULL
+        if (phyloCTMC.getEpochQValue() != null) {
+            // Q switches through time: beastlabs EpochSubstitutionModel
+            siteModel.setInputValue("substModel", EpochSubstitutionModelBuilder.build(phyloCTMC, context));
+            siteModel.initAndValidate();
+            return siteModel;
+        }
         Generator qGenerator = phyloCTMC.getQValue().getGenerator();
         if (qGenerator == null || !(qGenerator instanceof RateMatrix)) {
             throw new IllegalArgumentException("BEAST2 only supports Q matrices constructed by a RateMatrix function (e.g. hky, gtr, jukeCantor et cetera).");

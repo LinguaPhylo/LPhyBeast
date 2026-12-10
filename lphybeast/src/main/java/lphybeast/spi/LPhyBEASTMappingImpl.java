@@ -11,6 +11,8 @@ import lphy.base.evolution.Mpileup;
 import lphy.base.evolution.SNPSampler;
 import lphy.base.evolution.alignment.FastaAlignment;
 import lphy.base.evolution.alignment.Sequence;
+import lphy.base.evolution.substitutionmodel.EpochRateMatrix;
+import lphy.base.evolution.substitutionmodel.EpochRateModel;
 import lphy.base.evolution.coalescent.PopulationFunctionCoalescent;
 import lphy.base.evolution.coalescent.populationmodel.ExponentialPopulationFunction;
 import lphy.base.evolution.datatype.Binary;
@@ -78,7 +80,7 @@ public class LPhyBEASTMappingImpl implements LPhyBEASTMapping {
                 AlignmentToBEAST.class, // simulated alignment
                 TimeTreeToBEAST.class,
                 DoubleValueToBEAST.class,
-                DoubleArray2DValueToBEAST.class,
+                DoubleArray2DValueToBEAST.class, DoubleArray3DValueToBEAST.class,
                 ExponentialToBEAST.class,
                 IntegerValueToBEAST.class,
                 BooleanArrayValueToBEAST.class,
@@ -93,7 +95,6 @@ public class LPhyBEASTMappingImpl implements LPhyBEASTMapping {
                 BinaryCovarionToBEAST.class, // language
                 BirthDeathSampleTreeDTToBEAST.class,
                 DirichletToBEAST.class,
-                EpochPhyloCTMCToBEAST.class,
                 ExpToBEAST.class,
                 F81ToBEAST.class,
 //                FossilBirthDeathTreeToBEAST.class,
@@ -158,6 +159,8 @@ public class LPhyBEASTMappingImpl implements LPhyBEASTMapping {
                 DiscretizedGamma.class, DateToAge.class, Sequence.class,
                 // Tree
                 NodeCount.class, ExtractTrait.class, ExtantTree.class,
+                // epoch rate model: converted with its PhyloCTMC (needs its tree and root frequencies)
+                EpochRateMatrix.class,
                 MigrationMatrix.class, MigrationCount.class, ReadTrees.class,
                 // distribution
                 WeightedDirichlet.class, SNPSampler.class,
@@ -187,6 +190,7 @@ public class LPhyBEASTMappingImpl implements LPhyBEASTMapping {
                 HashMap.class, TreeMap.class,
                 FastaAlignment.class, // for fasta format
                 SequenceType.class, // ignore all data types
+                EpochRateModel.class, // converted with its PhyloCTMC, see EpochSubstitutionModelBuilder
                 Mpileup.class
         );
     }

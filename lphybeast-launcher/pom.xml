@@ -15,36 +15,6 @@
             <artifactId>lphybeast</artifactId>
             <version>${project.version}</version>
         </dependency>
-
-        <!-- TODO ABySS is not on Maven Central yet; restore these once it is released (inner comments written as <!~~ ~~> because XML comments cannot nest)
-        <!~~ ABySS: nonReversible / classicNonReversible / ConnectedSVS in LPhy scripts, and their
-             converters.  NOT a profile: the epoch model depends on ABySS, so a run that does not
-             activate a profile (an IDE run configuration, a plain `mvn exec:exec`) would otherwise
-             fail with "No generative distribution named ConnectedSVS found", where the script and
-             the build both look fine and only the module path is missing.
-             abyss-lphybeast depends on lphybeast itself, so exclude that copy and keep the reactor's. ~~>
-        <dependency>
-            <groupId>io.github.jsaghafifar</groupId>
-            <artifactId>abyss-lphy</artifactId>
-            <version>${abyss.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.github.jsaghafifar</groupId>
-            <artifactId>abyss-beast</artifactId>
-            <version>${abyss.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.github.jsaghafifar</groupId>
-            <artifactId>abyss-lphybeast</artifactId>
-            <version>${abyss.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>io.github.linguaphylo</groupId>
-                    <artifactId>lphybeast</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        -->
     </dependencies>
 
     <!-- Extension profiles: activate any combination.

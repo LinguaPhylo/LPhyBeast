@@ -3,7 +3,6 @@ open module lphy.beast {
     requires beast.pkgmgmt;
     requires beast.labs;
     requires beast.classic;
-    // TODO restore once ABySS is on Maven Central: requires abyss.beast;
     requires lphy.base;
     requires info.picocli;
     requires com.google.common;

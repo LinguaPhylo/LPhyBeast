@@ -4,7 +4,6 @@
 
     <depends on='BEASTLabs' atleast='2.0.3'/>
     <depends on='BEAST_CLASSIC' atleast='1.6.4'/>
-    <!-- TODO restore once ABySS is released: <depends on='ABySS' atleast='0.0.2'/> -->
 
     <!-- Optional dependencies moved to extension modules:
          feast       -> lphybeast-feast
