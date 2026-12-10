@@ -64,4 +64,25 @@ public class BEASTContextLookupTest {
         // and the lookup is stable
         assertSame(element, context.getBEASTObject(x1));
     }
+
+    /** an explicit alias x_1 = x[1] is still mapped to a BEAST VectorElement of x */
+    @Test
+    public void explicitAliasOfElementIsMapped() throws Exception {
+        REPL aliasParser = new REPL();
+        aliasParser.parse("""
+                model {
+                  x ~ LogNormal(meanlog=0.0, sdlog=1.0, replicates=3);
+                  x_1 = x[1];
+                  y ~ Normal(mean=x_1, sd=1);
+                }""");
+        BEASTContext aliasContext = new BEASTContext(aliasParser, new LPhyBeastConfig());
+        aliasContext.toBEASTXML("aliasLookupTest");
+
+        Value<?> x1 = aliasParser.getModelDictionary().get("x_1");
+        assertNotNull(x1);
+        BEASTInterface element = aliasContext.getBEASTObject(x1);
+        assertInstanceOf(VectorElement.class, element);
+        assertSame(aliasContext.getBEASTObject(aliasParser.getModelDictionary().get("x")),
+                element.getInput("vector").get(), "x_1 is an element of x");
+    }
 }
