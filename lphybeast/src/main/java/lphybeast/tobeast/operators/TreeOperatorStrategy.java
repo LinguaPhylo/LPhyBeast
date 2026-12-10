@@ -40,9 +40,7 @@ public interface TreeOperatorStrategy extends BICESPSTreeOperatorStractegy {
         TreeOperatorStrategy treeOperatorStrategy = context.resolveTreeOperatorStrategy(tree);
         Operator operator = treeOperatorStrategy.getScaleOperator();
         operator.setInputValue("tree", tree);
-        operator.setInputValue("scaleFactor", 0.75);
-        // set the upper of the scale factor
-        operator.setInputValue("upper", 0.975);
+        operator.setInputValue("scaleFactor", OperatorStrategy.TREE_SCALE_FACTOR);
         operator.setInputValue("weight", getOperatorWeight(tree.getInternalNodeCount()));
         operator.initAndValidate();
         operator.setID(tree.getID() + "." + "scale");
@@ -55,9 +53,7 @@ public interface TreeOperatorStrategy extends BICESPSTreeOperatorStractegy {
         Operator operator = treeOperatorStrategy.getScaleOperator();
         operator.setInputValue("tree", tree);
         operator.setInputValue("rootOnly", true);
-        operator.setInputValue("scaleFactor", 0.75);
-        // set the upper of the scale factor
-        operator.setInputValue("upper", 0.975);
+        operator.setInputValue("scaleFactor", OperatorStrategy.SCALE_FACTOR);
         operator.setInputValue("weight", getOperatorWeight(1));
         operator.initAndValidate();
         operator.setID(tree.getID() + "." + "rootAgeScale");

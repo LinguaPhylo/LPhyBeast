@@ -180,7 +180,7 @@ public class DefaultOperatorStrategy implements OperatorStrategy {
         var operator = new beast.base.spec.inference.operator.ScaleOperator();
         operator.setInputValue("parameter", realVector);
         operator.setInputValue("weight", getOperatorWeight(realVector.size()));
-        operator.setInputValue("scaleFactor", 0.75);
+        operator.setInputValue("scaleFactor", SCALE_FACTOR);
         operator.initAndValidate();
         operator.setID(realVector.getID() + ".scale");
         Multimap<BEASTInterface, GraphicalModelNode<?>> elements = context.getElements();
@@ -192,7 +192,7 @@ public class DefaultOperatorStrategy implements OperatorStrategy {
         var operator = new beast.base.spec.inference.operator.ScaleOperator();
         operator.setInputValue("parameter", realScalar);
         operator.setInputValue("weight", getOperatorWeight(1));
-        operator.setInputValue("scaleFactor", 0.75);
+        operator.setInputValue("scaleFactor", SCALE_FACTOR);
         operator.initAndValidate();
         operator.setID(realScalar.getID() + ".scale");
         Multimap<BEASTInterface, GraphicalModelNode<?>> elements = context.getElements();
@@ -249,7 +249,7 @@ public class DefaultOperatorStrategy implements OperatorStrategy {
             upDownOperator.setID(idStr);
             upDownOperator.setInputValue("up", clockRate);
             upDownOperator.setInputValue("down", tree);
-            upDownOperator.setInputValue("scaleFactor", 0.9);
+            upDownOperator.setInputValue("scaleFactor", UP_DOWN_SCALE_FACTOR);
             upDownOperator.setInputValue("weight", BEASTContext.getOperatorWeight(tree.getInternalNodeCount()+1));
             context.addExtraOperator(upDownOperator);
         }
@@ -282,7 +282,7 @@ public class DefaultOperatorStrategy implements OperatorStrategy {
                     expression.getID() +
                     ", where all arguments are assumed to scale upward in the up-down operator !");
             upDownOperator.setInputValue("down", tree);
-            upDownOperator.setInputValue("scaleFactor", 0.9);
+            upDownOperator.setInputValue("scaleFactor", UP_DOWN_SCALE_FACTOR);
             upDownOperator.setInputValue("weight", BEASTContext.getOperatorWeight(tree.getInternalNodeCount()+1));
             context.addExtraOperator(upDownOperator);
         }
