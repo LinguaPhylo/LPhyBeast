@@ -5,7 +5,6 @@ import beast.base.spec.domain.PositiveReal;
 import beast.base.spec.evolution.substitutionmodel.Frequencies;
 import beast.base.spec.evolution.substitutionmodel.HKY;
 import beast.base.spec.inference.parameter.RealScalarParam;
-import beast.base.spec.type.Simplex;
 import lphy.base.evolution.substitutionmodel.F81;
 import lphybeast.BEASTContext;
 import lphybeast.GeneratorToBEAST;
@@ -19,7 +18,7 @@ public class F81ToBEAST implements GeneratorToBEAST<F81, HKY> {
         HKY beastF81 = new HKY();
         beastF81.setInputValue("kappa", kappa);
         beastF81.setInputValue("frequencies",
-                new Frequencies((Simplex) context.getBEASTObject(f81.getFreq())));
+                new Frequencies(context.getAsSimplex(f81.getFreq())));
         beastF81.initAndValidate();
         return beastF81;
     }
