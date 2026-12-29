@@ -754,12 +754,15 @@ public class BEASTContext {
                     beastValue = getBEASTObject(observedValue);
                 }
 
-                if (beastValue == null) {
+                // A value of an excluded type, such as Taxa, has no BEAST object. Its generator is still
+                // converted, with no BEAST value: a distribution of the taxa is attached to another
+                // object, the tree on them, which its converter finds.
+                if (beastValue == null && !isExcludedValue(value)) {
                     LoggerUtils.log.severe("Cannot find beast object given " + value);
                     return;
                 }
 
-                if (modifyValues) {
+                if (modifyValues && beastValue != null) {
                     toBEAST.modifyBEASTValues(generator, beastValue, this);
                 }
                 if (createGenerators) {
