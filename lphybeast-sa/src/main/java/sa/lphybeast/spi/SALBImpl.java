@@ -10,6 +10,8 @@ import lphybeast.tobeast.operators.TreeOperatorStrategy;
 import sa.lphybeast.operators.SATreeOperatorStrategy;
 import sa.lphybeast.tobeast.generators.FossilBirthDeathTreeDTToBEAST;
 import sa.lphybeast.tobeast.generators.FossilBirthDeathTreeToBEAST;
+import sa.lphybeast.tobeast.generators.FossilizedBirthDeathTaxaToBEAST;
+import sa.lphybeast.tobeast.generators.FossilizedBirthDeathTreeToBEAST;
 import sa.lphybeast.tobeast.generators.SimFBDAgeDTToBEAST;
 import sa.lphybeast.tobeast.generators.SimFBDAgeToBEAST;
 
@@ -36,7 +38,8 @@ public class SALBImpl implements LPhyBEASTMapping {
     @Override
     public List<Class<? extends GeneratorToBEAST>> getGeneratorToBEASTs() {
         return Arrays.asList( FossilBirthDeathTreeToBEAST.class, FossilBirthDeathTreeDTToBEAST.class,
-                SimFBDAgeToBEAST.class, SimFBDAgeDTToBEAST.class );
+                SimFBDAgeToBEAST.class, SimFBDAgeDTToBEAST.class,
+                FossilizedBirthDeathTaxaToBEAST.class, FossilizedBirthDeathTreeToBEAST.class );
     }
 
     @Override
