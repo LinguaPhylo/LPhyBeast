@@ -6,6 +6,7 @@ import beast.base.evolution.tree.Tree;
 import beast.base.inference.Operator;
 import lphy.base.evolution.birthdeath.FossilBirthDeathTree;
 import lphy.base.evolution.birthdeath.FossilBirthDeathTreeDT;
+import lphy.base.evolution.birthdeath.FossilizedBirthDeathTree;
 import lphy.base.evolution.birthdeath.SimFBDAge;
 import lphy.base.evolution.birthdeath.SimFBDAgeDT;
 import lphy.base.evolution.birthdeath.SimFossilsPoisson;
@@ -40,6 +41,7 @@ public class SATreeOperatorStrategy implements TreeOperatorStrategy {
                     timeTreeValue.getGenerator() instanceof SimFBDAgeDT ||  // simFBDAge with diversification/turnover
                     timeTreeValue.getGenerator() instanceof FossilBirthDeathTree ||  // simFossilsCompact.lphy
                     timeTreeValue.getGenerator() instanceof FossilBirthDeathTreeDT ||  // FBD with diversification/turnover
+                    timeTreeValue.getGenerator() instanceof FossilizedBirthDeathTree ||  // the tree given the taxa
                     timeTreeValue.getGenerator() instanceof SimFossilsPoisson;   // simFossils.lphy
         else
             throw new IllegalArgumentException("BEAST tree " + tree + " must map to Value<TimeTree> !");
